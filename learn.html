@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习 - 五代十国历史工坊</title>
+
+  <!-- SEO 基础 -->
+  <meta name="description" content="系统学习五代十国历史知识点">
+  <meta name="keywords" content="五代十国历史，学习，知识">
+  <meta name="author" content="乔木">
+  <meta name="language" content="zh-CN">
+  <meta name="robots" content="index, follow">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+
+  <!-- PWA 支持 -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <!-- iOS Safari PWA 支持 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="历史学习">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- 样式 -->
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <a href="index.html" class="logo">五代十国<span>历史工坊</span></a>
+        <ul class="nav-links">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="learn.html" class="active">学习</a></li>
+          <li><a href="flashcard.html">闪卡</a></li>
+          <li><a href="roots.html">索引</a></li>
+          <li><a href="progress.html">进度</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="learn-content" id="learn-content">
+      <div id="learn-body"></div>
+      
+      <div class="learn-nav">
+        <button class="btn btn-secondary" id="prev-btn" onclick="navigateLearn(-1)">← 上一个</button>
+        <button class="btn btn-primary" id="next-btn" onclick="navigateLearn(1)">下一个 →</button>
+      </div>
+      
+      <div style="margin-top: 24px; text-align: center;">
+        <button class="btn btn-secondary" id="mastery-btn" onclick="toggleMastery()">
+          <span id="mastery-text">标记为已掌握</span>
+        </button>
+      </div>
+    </div>
+    
+    <div class="progress-bar" style="max-width: 600px; margin: 32px auto;">
+      <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+    <p style="text-align: center; color: var(--color-text-light);" id="progress-text"></p>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <p class="footer-tagline" id="footer-tagline"></p>
+        <p class="footer-desc" id="footer-desc"></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    let currentIndex = 0;
+    
+    function loadLearnContent(index) {
+      if (index < 0) index = 0;
+      if (index >= WordRoots.length) index = WordRoots.length - 1;
+      
+      currentIndex = index;
+      const item = WordRoots[index];
+      
+      const isMastered = StorageManager.isMastered(item.id);
+      
+      document.getElementById('learn-body').innerHTML = `
+        <span class="learn-origin">${item.origin}</span>
+        <h1 class="learn-title">${item.root}</h1>
+        <p class="learn-meaning">${item.meaning}</p>
+        <p class="learn-description">${item.description}</p>
+        
+        <div class="learn-examples">
+          <h3>应用案例</h3>
+          ${item.examples.map(ex => `
+            <div class="example-item">
+              <div class="example-word">${ex.word}</div>
+              <div class="example-meaning">${ex.meaning}</div>
+              <div class="example-meaning" style="margin-top: 8px;">${ex.explanation}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      
+      document.getElementById('mastery-text').textContent = isMastered ? '✓ 已掌握' : '标记为已掌握';
+      document.getElementById('mastery-btn').className = isMastered ? 'btn btn-primary' : 'btn btn-secondary';
+      
+      // 更新进度
+      const masteredCount = StorageManager.getMasteredCount();
+      const progress = (masteredCount / WordRoots.length) * 100;
+      document.getElementById('progress-fill').style.width = `${progress}%`;
+      document.getElementById('progress-text').textContent = `已掌握 ${masteredCount} / ${WordRoots.length}`;
+      
+      // 保存当前进度
+      StorageManager.saveProgress(item.id);
+      
+      // 更新 URL
+      history.replaceState(null, '', `learn.html?id=${item.id}`);
+    }
+    
+    function navigateLearn(direction) {
+      const newIndex = currentIndex + direction;
+      if (newIndex >= 0 && newIndex < WordRoots.length) {
+        loadLearnContent(newIndex);
+      }
+    }
+    
+    function toggleMastery() {
+      const item = WordRoots[currentIndex];
+      StorageManager.toggleMastery(item.id);
+      loadLearnContent(currentIndex);
+      showToast(StorageManager.isMastered(item.id) ? '已标记为掌握' : '已取消掌握标记', 'success');
+    }
+    
+    function showToast(message, type = '') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast show ' + type;
+      setTimeout(() => {
+        toast.className = 'toast';
+      }, 3000);
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // Footer
+      document.getElementById('footer-tagline').textContent = siteConfig.footer.tagline;
+      document.getElementById('footer-desc').textContent = siteConfig.footer.description;
+      
+      // 从 URL 获取 ID
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      let startIndex = 0;
+      
+      if (id) {
+        const foundIndex = WordRoots.findIndex(item => item.id === parseInt(id));
+        if (foundIndex !== -1) {
+          startIndex = foundIndex;
+        }
+      }
+      
+      loadLearnContent(startIndex);
+      
+      // 键盘导航
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft') {
+          navigateLearn(-1);
+        } else if (e.key === 'ArrowRight') {
+          navigateLearn(1);
+        } else if (e.key === 'm' || e.key === 'M') {
+          toggleMastery();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

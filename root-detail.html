@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知识点详情 - 五代十国历史工坊</title>
+
+  <!-- SEO 基础 -->
+  <meta name="description" content="五代十国历史知识点详情">
+  <meta name="keywords" content="五代十国历史，知识点，详情">
+  <meta name="author" content="乔木">
+  <meta name="language" content="zh-CN">
+  <meta name="robots" content="index, follow">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+
+  <!-- PWA 支持 -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- 样式 -->
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <a href="index.html" class="logo">五代十国<span>历史工坊</span></a>
+        <ul class="nav-links">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="learn.html">学习</a></li>
+          <li><a href="flashcard.html">闪卡</a></li>
+          <li><a href="roots.html">索引</a></li>
+          <li><a href="progress.html">进度</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="learn-content" id="detail-content" style="max-width: 800px; margin: 48px auto;">
+      <!-- 内容由 JS 动态加载 -->
+    </div>
+    
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="roots.html" class="btn btn-secondary">← 返回索引</a>
+      <a href="learn.html" class="btn btn-primary" style="margin-left: 16px;">继续学习 →</a>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <p class="footer-tagline" id="footer-tagline"></p>
+        <p class="footer-desc" id="footer-desc"></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    function loadDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      
+      if (!id) {
+        document.getElementById('detail-content').innerHTML = '<p>未指定知识点 ID</p>';
+        return;
+      }
+      
+      const item = WordRoots.find(i => i.id === parseInt(id));
+      if (!item) {
+        document.getElementById('detail-content').innerHTML = '<p>未找到该知识点</p>';
+        return;
+      }
+      
+      const isMastered = StorageManager.isMastered(item.id);
+      
+      document.getElementById('detail-content').innerHTML = `
+        <span class="learn-origin">${item.origin}</span>
+        <h1 class="learn-title">${item.root}</h1>
+        <p class="learn-meaning">${item.meaning}</p>
+        <p class="learn-description">${item.description}</p>
+        
+        <div class="learn-examples">
+          <h3>应用案例</h3>
+          ${item.examples.map(ex => `
+            <div class="example-item">
+              <div class="example-word">${ex.word}</div>
+              <div class="example-meaning">${ex.meaning}</div>
+              <div class="example-meaning" style="margin-top: 8px;">${ex.explanation}</div>
+            </div>
+          `).join('')}
+        </div>
+        
+        <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--color-border);">
+          <h3>小测试</h3>
+          <div class="quiz-container" style="margin: 0;">
+            <p class="quiz-question">${item.quiz.question}</p>
+            <div class="quiz-options" id="quiz-options">
+              ${item.quiz.options.map((opt, idx) => `
+                <div class="quiz-option" data-index="${idx}" onclick="selectOption(this, ${idx}, ${item.quiz.correctAnswer})">${opt}</div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+        
+        <div style="margin-top: 32px; text-align: center;">
+          <button class="btn ${isMastered ? 'btn-primary' : 'btn-secondary'}" onclick="toggleMastery(${item.id})">
+            ${isMastered ? '✓ 已掌握' : '标记为已掌握'}
+          </button>
+        </div>
+      `;
+      
+      // 更新页面标题
+      document.title = `${item.root} - 五代十国历史工坊`;
+    }
+    
+    function selectOption(element, selectedIndex, correctIndex) {
+      const options = document.querySelectorAll('.quiz-option');
+      options.forEach(opt => {
+        opt.classList.remove('selected', 'correct', 'incorrect');
+      });
+      
+      if (selectedIndex === correctIndex) {
+        element.classList.add('correct');
+        showToast('回答正确！🎉', 'success');
+      } else {
+        element.classList.add('incorrect');
+        options[correctIndex].classList.add('correct');
+        showToast('回答错误，再看一遍吧', 'error');
+      }
+    }
+    
+    function toggleMastery(itemId) {
+      StorageManager.toggleMastery(itemId);
+      loadDetail();
+      showToast(StorageManager.isMastered(itemId) ? '已标记为掌握' : '已取消掌握标记', 'success');
+    }
+    
+    function showToast(message, type = '') {
+      const toast = document.createElement('div');
+      toast.className = 'toast show ' + type;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // Footer
+      document.getElementById('footer-tagline').textContent = siteConfig.footer.tagline;
+      document.getElementById('footer-desc').textContent = siteConfig.footer.description;
+      
+      loadDetail();
+    });
+  </script>
+</body>
+</html>

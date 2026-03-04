@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闪卡 - 五代十国历史工坊</title>
+
+  <!-- SEO 基础 -->
+  <meta name="description" content="使用闪卡快速记忆五代十国历史知识点">
+  <meta name="keywords" content="五代十国历史，闪卡，记忆">
+  <meta name="author" content="乔木">
+  <meta name="language" content="zh-CN">
+  <meta name="robots" content="index, follow">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+
+  <!-- PWA 支持 -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <!-- iOS Safari PWA 支持 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="历史学习">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- 样式 -->
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <a href="index.html" class="logo">五代十国<span>历史工坊</span></a>
+        <ul class="nav-links">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="learn.html">学习</a></li>
+          <li><a href="flashcard.html" class="active">闪卡</a></li>
+          <li><a href="roots.html">索引</a></li>
+          <li><a href="progress.html">进度</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-front">
+          <div class="flashcard-term" id="card-term"></div>
+          <div style="color: var(--color-text-light); margin-top: 16px;">点击翻转查看解释</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="flashcard-definition" id="card-definition"></div>
+          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-border);">
+            <span class="card-tag" id="card-origin"></span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flashcard-controls">
+        <button class="btn btn-secondary" onclick="prevCard()">← 上一张</button>
+        <button class="btn btn-primary" onclick="toggleMastery()" id="mastery-btn">标记为已掌握</button>
+        <button class="btn btn-secondary" onclick="nextCard()">下一张 →</button>
+      </div>
+      
+      <div class="progress-bar" style="max-width: 400px; margin: 32px auto;">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+      <p style="text-align: center; color: var(--color-text-light);" id="progress-text"></p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <p class="footer-tagline" id="footer-tagline"></p>
+        <p class="footer-desc" id="footer-desc"></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    let currentIndex = 0;
+    
+    function loadCard(index) {
+      const item = WordRoots[index];
+      document.getElementById('card-term').textContent = item.root;
+      document.getElementById('card-definition').textContent = item.meaning + '\n\n' + item.description;
+      document.getElementById('card-origin').textContent = item.origin;
+      
+      // 更新进度
+      const masteredCount = StorageManager.getMasteredCount();
+      const progress = (masteredCount / WordRoots.length) * 100;
+      document.getElementById('progress-fill').style.width = `${progress}%`;
+      document.getElementById('progress-text').textContent = `已掌握 ${masteredCount} / ${WordRoots.length}`;
+      
+      // 更新按钮状态
+      const isMastered = StorageManager.isMastered(item.id);
+      document.getElementById('mastery-btn').textContent = isMastered ? '✓ 已掌握' : '标记为已掌握';
+      document.getElementById('mastery-btn').className = isMastered ? 'btn btn-primary' : 'btn btn-secondary';
+    }
+    
+    function flipCard() {
+      document.getElementById('flashcard').classList.toggle('flipped');
+    }
+    
+    function nextCard() {
+      document.getElementById('flashcard').classList.remove('flipped');
+      setTimeout(() => {
+        currentIndex = (currentIndex + 1) % WordRoots.length;
+        loadCard(currentIndex);
+      }, 300);
+    }
+    
+    function prevCard() {
+      document.getElementById('flashcard').classList.remove('flipped');
+      setTimeout(() => {
+        currentIndex = (currentIndex - 1 + WordRoots.length) % WordRoots.length;
+        loadCard(currentIndex);
+      }, 300);
+    }
+    
+    function toggleMastery() {
+      const item = WordRoots[currentIndex];
+      StorageManager.toggleMastery(item.id);
+      loadCard(currentIndex);
+      showToast(StorageManager.isMastered(item.id) ? '已标记为掌握' : '已取消掌握标记', 'success');
+    }
+    
+    function showToast(message, type = '') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast show ' + type;
+      setTimeout(() => {
+        toast.className = 'toast';
+      }, 3000);
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // Footer
+      document.getElementById('footer-tagline').textContent = siteConfig.footer.tagline;
+      document.getElementById('footer-desc').textContent = siteConfig.footer.description;
+      
+      loadCard(currentIndex);
+      
+      // 键盘控制
+      document.addEventListener('keydown', function(e) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.key === 'ArrowRight') {
+          nextCard();
+        } else if (e.key === 'ArrowLeft') {
+          prevCard();
+        } else if (e.key === 'm' || e.key === 'M') {
+          toggleMastery();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

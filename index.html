@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>五代十国历史工坊</title>
+
+  <!-- SEO 基础 -->
+  <meta name="description" content="五代十国是中国历史上重要的分裂时期，从 907 年唐朝灭亡到 979 年北宋统一，中原经历五个朝代更替，南方并存十个割据政权。本工坊带你系统学习这段历史，理解从分裂走向统一的历史必然性。">
+  <meta name="keywords" content="五代十国历史，学习，知识，历史知识点">
+  <meta name="author" content="乔木">
+  <meta name="language" content="zh-CN">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://wudai.qiaomu.ai/">
+
+  <!-- Open Graph (社交分享) -->
+  <meta property="og:title" content="五代十国历史工坊">
+  <meta property="og:description" content="五代十国是中国历史上重要的分裂时期，从 907 年唐朝灭亡到 979 年北宋统一，中原经历五个朝代更替，南方并存十个割据政权。本工坊带你系统学习这段历史，理解从分裂走向统一的历史必然性。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wudai.qiaomu.ai/">
+  <meta property="og:image" content="https://wudai.qiaomu.ai/icon-512.png">
+  <meta property="og:site_name" content="五代十国历史工坊">
+  <meta property="og:locale" content="zh_CN">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@vista8">
+  <meta name="twitter:creator" content="@vista8">
+  <meta name="twitter:title" content="五代十国历史工坊">
+  <meta name="twitter:description" content="五代十国是中国历史上重要的分裂时期，从 907 年唐朝灭亡到 979 年北宋统一，中原经历五个朝代更替，南方并存十个割据政权。本工坊带你系统学习这段历史，理解从分裂走向统一的历史必然性。">
+  <meta name="twitter:image" content="https://wudai.qiaomu.ai/icon-512.png">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+
+  <!-- PWA 支持 -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <!-- iOS Safari PWA 支持 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="历史学习">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- 样式 -->
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <a href="index.html" class="logo">五代十国<span>历史工坊</span></a>
+        <ul class="nav-links">
+          <li><a href="index.html" class="active">首页</a></li>
+          <li><a href="learn.html">学习</a></li>
+          <li><a href="flashcard.html">闪卡</a></li>
+          <li><a href="roots.html">索引</a></li>
+          <li><a href="progress.html">进度</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>
+          <span class="line" id="hero-line-1"></span>
+          <span class="line" id="hero-line-2"></span>
+          <span class="line" id="hero-line-3"></span>
+        </h1>
+        <p id="hero-subtitle"></p>
+        
+        <div class="animation-demo" id="animation-demo"></div>
+        
+        <div style="margin-top: 32px;">
+          <a href="learn.html?id=1" class="btn btn-primary" id="cta-primary"></a>
+          <a href="flashcard.html" class="btn btn-secondary" style="margin-left: 16px;" id="cta-secondary"></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="stats" id="stats-container"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <p class="footer-tagline" id="footer-tagline"></p>
+        <p class="footer-desc" id="footer-desc"></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    // 初始化首页内容
+    document.addEventListener('DOMContentLoaded', function() {
+      // Hero 标题
+      document.getElementById('hero-line-1').textContent = siteConfig.hero.title[0];
+      document.getElementById('hero-line-2').textContent = siteConfig.hero.title[1];
+      document.getElementById('hero-line-3').textContent = siteConfig.hero.title[2];
+      document.getElementById('hero-subtitle').textContent = siteConfig.hero.subtitle;
+      
+      // CTA 按钮
+      document.getElementById('cta-primary').textContent = siteConfig.cta.primary;
+      document.getElementById('cta-secondary').textContent = siteConfig.cta.secondary;
+      
+      // 统计卡片
+      const statsContainer = document.getElementById('stats-container');
+      siteConfig.stats.forEach(stat => {
+        const statCard = document.createElement('div');
+        statCard.className = 'stat-card';
+        statCard.innerHTML = `
+          <span class="stat-value">${stat.value}</span>
+          <span class="stat-label">${stat.label}</span>
+        `;
+        statsContainer.appendChild(statCard);
+      });
+      
+      // Footer
+      document.getElementById('footer-tagline').textContent = siteConfig.footer.tagline;
+      document.getElementById('footer-desc').textContent = siteConfig.footer.description;
+      
+      // 动画演示 - 显示前几个知识点
+      if (siteConfig.hero.animation.enabled) {
+        const demoContainer = document.getElementById('animation-demo');
+        const demoCount = Math.min(siteConfig.hero.animation.demoCount, WordRoots.length);
+        
+        for (let i = 0; i < demoCount; i++) {
+          const item = WordRoots[i];
+          const demoCard = document.createElement('div');
+          demoCard.className = 'demo-card';
+          demoCard.style.animationDelay = `${i * 0.1}s`;
+          demoCard.innerHTML = `
+            <div class="demo-card-title">${item.root}</div>
+            <div class="demo-card-desc">${item.meaning.substring(0, 20)}...</div>
+          `;
+          demoContainer.appendChild(demoCard);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

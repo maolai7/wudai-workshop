@@ -1,0 +1,26 @@
+{
+  "name": "五代十国历史工坊",
+  "short_name": "五代十国",
+  "description": "系统学习五代十国历史，从 907 年唐朝灭亡到 979 年北宋统一",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FBBF24",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "reference"],
+  "lang": "zh-CN"
+}

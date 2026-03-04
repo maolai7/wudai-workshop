@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>进度 - 五代十国历史工坊</title>
+
+  <!-- SEO 基础 -->
+  <meta name="description" content="查看你的五代十国历史学习进度">
+  <meta name="keywords" content="五代十国历史，进度，学习统计">
+  <meta name="author" content="乔木">
+  <meta name="language" content="zh-CN">
+  <meta name="robots" content="index, follow">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+
+  <!-- PWA 支持 -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- 样式 -->
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <a href="index.html" class="logo">五代十国<span>历史工坊</span></a>
+        <ul class="nav-links">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="learn.html">学习</a></li>
+          <li><a href="flashcard.html">闪卡</a></li>
+          <li><a href="roots.html">索引</a></li>
+          <li><a href="progress.html" class="active">进度</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="padding: 64px 0;">
+      <h1 style="text-align: center; margin-bottom: 48px;">学习进度</h1>
+      
+      <div class="stats" id="progress-stats">
+        <div class="stat-card">
+          <span class="stat-value" id="total-count">0</span>
+          <span class="stat-label">总知识点</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="mastered-count" style="color: var(--color-success);">0</span>
+          <span class="stat-label">已掌握</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="progress-percent">0%</span>
+          <span class="stat-label">完成度</span>
+        </div>
+      </div>
+      
+      <div style="max-width: 600px; margin: 48px auto;">
+        <div class="progress-bar" style="height: 16px; border-radius: 8px;">
+          <div class="progress-fill" id="main-progress" style="height: 100%; width: 0%; border-radius: 8px;"></div>
+        </div>
+        <p style="text-align: center; margin-top: 16px; color: var(--color-text-light);" id="progress-detail"></p>
+      </div>
+      
+      <div style="margin-top: 64px;">
+        <h2 style="margin-bottom: 24px;">已掌握知识点</h2>
+        <div class="card-grid" id="mastered-grid"></div>
+      </div>
+      
+      <div style="margin-top: 64px;">
+        <h2 style="margin-bottom: 24px;">待学习知识点</h2>
+        <div class="card-grid" id="remaining-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <p class="footer-tagline" id="footer-tagline"></p>
+        <p class="footer-desc" id="footer-desc"></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    function renderProgress() {
+      const masteredIds = StorageManager.getMasteredIds();
+      const masteredCount = masteredIds.length;
+      const totalCount = WordRoots.length;
+      const percent = Math.round((masteredCount / totalCount) * 100);
+      
+      document.getElementById('total-count').textContent = totalCount;
+      document.getElementById('mastered-count').textContent = masteredCount;
+      document.getElementById('progress-percent').textContent = percent + '%';
+      document.getElementById('main-progress').style.width = percent + '%';
+      document.getElementById('progress-detail').textContent = `已掌握 ${masteredCount} / ${totalCount} 个知识点`;
+      
+      // 已掌握列表
+      const masteredGrid = document.getElementById('mastered-grid');
+      const masteredItems = WordRoots.filter(item => masteredIds.includes(item.id));
+      
+      if (masteredItems.length === 0) {
+        masteredGrid.innerHTML = '<p style="text-align: center; color: var(--color-text-light); grid-column: 1/-1;">还没有掌握的知识点，加油！</p>';
+      } else {
+        masteredGrid.innerHTML = '';
+        masteredItems.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.onclick = () => window.location.href = `learn.html?id=${item.id}`;
+          card.innerHTML = `
+            <div class="card-title">${item.root}</div>
+            <div class="card-desc">${item.meaning}</div>
+            <span class="mastery-badge">✓ 已掌握</span>
+          `;
+          masteredGrid.appendChild(card);
+        });
+      }
+      
+      // 待学习列表
+      const remainingGrid = document.getElementById('remaining-grid');
+      const remainingItems = WordRoots.filter(item => !masteredIds.includes(item.id));
+      
+      if (remainingItems.length === 0) {
+        remainingGrid.innerHTML = '<p style="text-align: center; color: var(--color-success); grid-column: 1/-1;">🎉 恭喜！所有知识点都已掌握！</p>';
+      } else {
+        remainingGrid.innerHTML = '';
+        remainingItems.slice(0, 12).forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.onclick = () => window.location.href = `learn.html?id=${item.id}`;
+          card.innerHTML = `
+            <div class="card-title">${item.root}</div>
+            <div class="card-desc">${item.meaning}</div>
+            <span class="card-tag">${item.origin}</span>
+          `;
+          remainingGrid.appendChild(card);
+        });
+        
+        if (remainingItems.length > 12) {
+          const moreCard = document.createElement('div');
+          moreCard.className = 'card';
+          moreCard.style.textAlign = 'center';
+          moreCard.innerHTML = `<div class="card-desc">还有 ${remainingItems.length - 12} 个知识点...</div>`;
+          remainingGrid.appendChild(moreCard);
+        }
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // Footer
+      document.getElementById('footer-tagline').textContent = siteConfig.footer.tagline;
+      document.getElementById('footer-desc').textContent = siteConfig.footer.description;
+      
+      renderProgress();
+    });
+  </script>
+</body>
+</html>
